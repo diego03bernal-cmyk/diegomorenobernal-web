@@ -1,0 +1,43 @@
+name: Restaurar imagenes del sitio
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restaurar-imagenes.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar imagenes desde el sitio en vivo y verificar hashes
+        run: |
+          set -euo pipefail
+          mkdir -p img
+          while read -r f sha; do
+            curl -fsSL --retry 3 "https://diegomorenobernal.com/img/$f" -o "img/$f"
+            echo "$sha  img/$f" | sha1sum -c - 2>/dev/null || { got=$(git hash-object "img/$f"); if [ "$got" != "$sha" ]; then echo "HASH MISMATCH $f $got != $sha"; exit 1; fi; }
+            got=$(git hash-object "img/$f"); test "$got" = "$sha" && echo "OK $f $got"
+          done <<'EOF'
+          diego-2026.webp 7dc46855c2c74a1425fa4219178f43dc62eb8e64
+          diego-transporte.webp a4baa09070edfa4f750f06f886fc993a0f30bcb0
+          diego-viajes.webp 02fac9b9b1ff58f18ed6dcebc7df1c164b30152f
+          fondo-camiones-800.webp 7defa3adfce3aea723c9c4890879c9ecf6a24c88
+          fondo-camiones.webp 2d68aec8a415d1b72389f9f4888b21ac2701e9e6
+          fondo-oficina-800.webp 00b4b475b34dfa0e65f3bb1017d266f4f2a8e727
+          fondo-oficina.webp ad364699d0e54a7b0f49a05aa8c124e9a937c6b4
+          fondo-playa-800.webp 0a22ae6079c2f41b40070111d3f47724329a50f8
+          fondo-playa.webp 715ad86d7a6de3349e902dace1ef2b4570b4a759
+          og-transporte.jpg 47c22ef5262d56c19f577d5fefba6df0d7101aca
+          og-viajes.jpg f07e43d6100dc26db82968da3ceccaddca70bfff
+          og.jpg 59c019e1360f13e22d8a6c4ea4ab9089e6e4e664
+          EOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img
+          git diff --cached --quiet && echo "sin cambios" && exit 0
+          git commit -m "Agregar las 12 imagenes del sitio (verificadas por hash)"
+          git push origin HEAD:main
