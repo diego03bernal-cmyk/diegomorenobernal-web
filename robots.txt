@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /vista/
+Disallow: /portafolio/
+
+Sitemap: https://diegomorenobernal.com/sitemap.xml

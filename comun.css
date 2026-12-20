@@ -1,0 +1,53 @@
+/* Partes comunes a todas las páginas, también el portafolio: barra de arriba, menú del celular y botón de WhatsApp. */
+.barra {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .8rem clamp(1rem, 4vw, 3rem);
+  background: rgba(15, 23, 42, .96); backdrop-filter: blur(10px);
+  border-bottom: 1px solid #26344f;
+  font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+.barra .marca { font-weight: 700; color: #f8fafc; text-decoration: none; letter-spacing: .02em; font-size: 1.05rem; }
+.barra nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.barra nav a { color: #94a3b8; text-decoration: none; font-size: .95rem; }
+.barra nav a:hover, .barra nav a[aria-current] { color: #60a5fa; }
+.barra nav a[aria-current] { font-weight: 600; }
+.menu-boton {
+  display: none;
+  font: 600 1rem "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color: #f8fafc; background: #16213a; border: 1px solid #26344f; border-radius: 10px;
+  padding: .55rem .9rem; cursor: pointer;
+}
+.barra a:focus-visible, .menu-boton:focus-visible, .wa-flotante:focus-visible { outline: 2px solid #f5b544; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .barra { flex-wrap: wrap; padding: .7rem 1rem; }
+  .js .menu-boton { display: inline-flex; align-items: center; gap: .4rem; }
+  /* Sin JavaScript el menú queda visible; con JavaScript se abre con el botón. */
+  .barra nav { width: 100%; flex-direction: column; gap: 0; }
+  .js .barra nav { display: none; }
+  .js .barra.abierta nav { display: flex; }
+  .barra nav a {
+    font-size: 1.1rem; color: #e2e8f0; padding: .85rem .2rem;
+    border-top: 1px solid #26344f;
+  }
+  .barra nav a[aria-current] { color: #60a5fa; }
+  .barra nav a[aria-current]::after { content: " · estás aquí"; font-weight: 400; font-size: .9rem; color: #94a3b8; }
+}
+
+.wa-flotante {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 60;
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: #1fa855; color: #fff; text-decoration: none;
+  font: 700 1rem "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  padding: .8rem 1.1rem; border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+}
+.wa-flotante:hover { background: #178a45; }
+.wa-flotante svg { width: 24px; height: 24px; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .wa-flotante { padding: .85rem; }
+  .wa-flotante span { display: none; }
+  body { padding-bottom: 4.5rem; }
+}
+@media print { .wa-flotante, .menu-boton { display: none; } }
