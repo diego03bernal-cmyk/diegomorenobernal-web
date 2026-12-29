@@ -39,3 +39,34 @@ document.querySelectorAll('form.formulario').forEach(function (f) {
       .then(function () { boton.disabled = false; });
   });
 });
+
+// GA4: eventos generate_lead para WhatsApp, correo, teléfono y formularios de contacto.
+(function () {
+  function enviarLead(method) {
+    if (typeof gtag !== 'function') return;
+    gtag('event', 'generate_lead', { method: method, transport_type: 'beacon' });
+  }
+
+  function metodoDeEnlace(href) {
+    if (!href) return null;
+    var h = href.trim().toLowerCase();
+    if (h.indexOf('mailto:') === 0) return 'email';
+    if (h.indexOf('tel:') === 0) return 'phone';
+    if (h.indexOf('wa.me/') !== -1 || h.indexOf('api.whatsapp.com/') !== -1) return 'whatsapp';
+    return null;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var method = metodoDeEnlace(a.getAttribute('href'));
+    if (method) enviarLead(method);
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.classList || !f.classList.contains('formulario')) return;
+    if (typeof f.checkValidity === 'function' && !f.checkValidity()) return;
+    enviarLead('form');
+  }, true);
+})();
